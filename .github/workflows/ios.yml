@@ -29,7 +29,7 @@ jobs:
       # icon.png 是二进制，GitHub 连接器快照推送只能推 UTF-8 文本，
       # 所以仓库里存的是 base64 文本 icon.png.b64，这里先还原出来。
       - name: Restore icon.png from base64
-        run: base64 -d src-tauri/icons/icon.png.b64 > src-tauri/icons/icon.png
+        run: base64 -d < src-tauri/icons/icon.png.b64 > src-tauri/icons/icon.png
         working-directory: .
 
       - name: Generate icons from icon.png
