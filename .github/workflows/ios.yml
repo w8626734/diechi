@@ -40,22 +40,31 @@ jobs:
         run: cargo tauri ios init
         working-directory: src-tauri
 
-      # 不签名构建：xcodebuild 只做 build（不做 archive/export），
-      # CODE_SIGNING_ALLOWED=NO 让它产出未签名的 .app。
+      # 不签名构建：--no-sign 是 Tauri CLI 自带的未签名标志，
+      # 会跳过签名直接生成 .ipa。注意不要用 `-- CODE_SIGNING_ALLOWED=NO`，
+      # `--` 后面的参数是传给 cargo 的，cargo 不认这个参数会直接报错。
       - name: Build unsigned iOS app
-        run: cargo tauri ios build -- CODE_SIGNING_ALLOWED=NO
+        run: cargo tauri ios build --no-sign
         working-directory: src-tauri
 
       - name: Package unsigned .ipa
         run: |
           set -e
-          APP=$(find src-tauri/gen/apple -name "*.app" -type d -maxdepth 4 | head -1)
-          echo "found app: $APP"
-          test -n "$APP"
-          rm -rf Payload diechi-ios-unsigned.ipa
-          mkdir -p Payload
-          cp -R "$APP" Payload/
-          /usr/bin/zip -r -y diechi-ios-unsigned.ipa Payload
+          # --no-sign 会让 CLI 自己在 src-tauri/gen/apple/build/arm64/ 下生成 .ipa，优先用它
+          CLI_IPA=$(find src-tauri/gen/apple/build -name "*.ipa" -maxdepth 2 | head -1)
+          if [ -n "$CLI_IPA" ]; then
+            echo "using CLI-built ipa: $CLI_IPA"
+            cp "$CLI_IPA" diechi-ios-unsigned.ipa
+          else
+            # 兜底：从 .xcarchive 里找 .app 手动打包（.app 在第 5 层，maxdepth 不能小于 5）
+            APP=$(find src-tauri/gen/apple -name "*.app" -type d -maxdepth 6 | head -1)
+            echo "found app: $APP"
+            test -n "$APP"
+            rm -rf Payload diechi-ios-unsigned.ipa
+            mkdir -p Payload
+            cp -R "$APP" Payload/
+            /usr/bin/zip -r -y diechi-ios-unsigned.ipa Payload
+          fi
           ls -lh diechi-ios-unsigned.ipa
           /usr/bin/unzip -l diechi-ios-unsigned.ipa | head -20
 
