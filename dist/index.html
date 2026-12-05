@@ -57,7 +57,7 @@
       /* ---------- page head ---------- */
       .p-head{position:sticky;top:0;z-index:30;background:var(--bg);
         display:flex;align-items:center;justify-content:space-between;
-        padding:14px 16px 8px}
+        padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
       .p-head h1{font-size:1.32rem;font-weight:700;margin:0;letter-spacing:.01em}
       .plus-btn{width:38px;height:38px;min-height:38px;border-radius:50%;border:0;background:var(--card);
         display:inline-flex;align-items:center;justify-content:center;
@@ -222,7 +222,7 @@
         width:min(600px,100%);margin:0 auto;overflow-y:auto}
       .overlay.open{display:block}
       .o-head{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);
-        display:flex;align-items:center;gap:8px;padding:10px 12px}
+        display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
       .o-head .t{font-weight:600;font-size:1.02rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .back-btn{width:36px;height:36px;min-height:36px;border:0;background:none;border-radius:9px;
         display:inline-flex;align-items:center;justify-content:center;color:var(--text)}
@@ -310,6 +310,29 @@
         .b-row .plat{display:none}
       }
 
+      /* ---------- 权限审批 ---------- */
+      .appr-wrap{padding:12px}
+      .appr-note{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+      .appr-item{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:13px 14px;margin-bottom:9px}
+      .appr-item .at{font-size:.95rem;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+      .appr-item .ad{font-size:.8rem;color:var(--sub);margin-top:4px;line-height:1.55}
+      .appr-item .am{font-size:.74rem;color:var(--faint);margin-top:6px}
+      .appr-item .abtns{display:flex;gap:8px;margin-top:11px}
+      .appr-item .abtns .btn{flex:1}
+      .appr-empty{background:var(--card);border:1px solid var(--hair);border-radius:12px;
+        padding:38px 16px;text-align:center;color:var(--faint);font-size:.86rem;line-height:1.7}
+
+      /* ---------- API / CLI 混合成员 ---------- */
+      .api-panel{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px}
+      .api-presets{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:16px}
+      .api-presets-label{font-size:.84rem;color:var(--sub);flex:none}
+      .api-form-box{border:1.5px dashed #c3c9d4;border-radius:12px;padding:14px;margin-top:14px}
+      .api-form-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .api-form-title{font-size:.95rem;font-weight:600}
+      .api-saved{margin-top:14px}
+      .gm-tag{font-size:.64rem;color:var(--blue-deep);background:var(--blue-soft);
+        border-radius:4px;padding:1px 5px;font-weight:600;margin-left:2px}
+
       /* ---------- toast ---------- */
       .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
         background:rgba(25,25,25,.92);color:#fff;font-size:.82rem;border-radius:9px;padding:9px 16px;
@@ -367,7 +390,7 @@
             <div class="p-avatar">主</div>
             <div>
               <div class="pn">主人</div>
-              <div class="ps" id="profileSub">19 个 Muse 账号 · Cookie 导入后在本机网页里直接聊</div>
+              <div class="ps" id="profileSub">还没有账号 · 导入 Cookie 后在本机网页里直接聊</div>
             </div>
           </div>
 
@@ -388,6 +411,14 @@
               <span class="mv ok" id="boardState">—</span>
               <span class="chev-r"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
             </button>
+            <button type="button" class="menu-row" id="meApprovals">
+              <span class="menu-ico" style="background:var(--amber)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>
+              </span>
+              <span class="mt">权限审批<span class="md">待批的权限请求 · 危险操作也能一起批</span></span>
+              <span class="mv" id="approvalState">无待批</span>
+              <span class="chev-r"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
           </div>
 
           <div class="menu">
@@ -404,6 +435,10 @@
               <span class="mt">回复提示音<span class="md">账号回复完成时响一声</span></span>
               <button type="button" class="btn" id="soundTest" style="min-height:32px;padding:5px 13px;font-size:.8rem">试听</button>
               <label class="switch"><input type="checkbox" id="soundToggle" /><span class="tr"></span></label>
+            </div>
+            <div class="menu-row">
+              <span class="mt">自动审批权限请求（协议模式）<span class="md">开启后权限请求自动通过；关掉后到「权限审批」里逐条或一键批准</span></span>
+              <label class="switch"><input type="checkbox" id="autoApproveToggle" checked /><span class="tr"></span></label>
             </div>
           </div>
 
@@ -523,6 +558,23 @@
       </div>
     </div>
 
+    <!-- ============ 权限审批 ============ -->
+    <div class="overlay" id="approvalOverlay" role="dialog" aria-modal="true">
+      <div class="o-head">
+        <button type="button" class="back-btn" id="approvalBack" aria-label="返回">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="t">权限审批</span>
+      </div>
+      <div class="appr-wrap">
+        <div class="appr-note">
+          <p class="note" id="approvalModeNote" style="margin:0"></p>
+          <button type="button" class="btn primary block" id="approveAllBtn" style="margin-top:12px" disabled>一键全部批准</button>
+        </div>
+        <div id="approvalList"></div>
+      </div>
+    </div>
+
     <!-- ============ + 操作菜单 ============ -->
     <div class="sheet-bk" id="actionBk">
       <div class="action-list" role="menu">
@@ -569,9 +621,10 @@
           <input class="text-input" id="groupNameInput" type="text" placeholder="例如 写作组" autocomplete="off" />
         </div>
         <div class="field">
-          <label>成员（点选）</label>
+          <label>成员（点选，含 API / CLI 成员）</label>
           <div class="pick-grid" id="groupMemberPick"></div>
         </div>
+        <button type="button" class="btn block" id="groupApiBtn" style="margin-top:12px">＋ 配置 API / CLI 混合成员</button>
         <p class="status-line" id="groupFormStatus"></p>
         <div class="row-btns">
           <button type="button" class="btn" id="groupCancel">取消</button>
@@ -584,19 +637,95 @@
     <div class="sheet-bk" id="importBk">
       <div class="sheet" role="dialog" aria-modal="true">
         <h3>一键导入 Cookie</h3>
-        <p class="note">填你服务器上的导入接口地址，点一下就把全部账号的 Cookie 拉下来，分别导进各自的网页容器。接口返回 JSON：<span class="mono">{"accounts":[{"name":"muse-1","cookies":[…]}]}</span> 或 <span class="mono">{"muse-1":[…]}</span> 都认。也可以直接粘贴整份 JSON。</p>
+        <p class="note">填你服务器上的导入接口地址，点一下就把全部账号的 Cookie 拉下来，分别导进各自的网页容器。接口返回 JSON：<span class="mono">{"accounts":[{"name":"账号名","cookies":[…]}]}</span> 或 <span class="mono">{"账号名":[…]}</span> 都认。也可以直接粘贴整份 JSON。</p>
         <div class="field">
           <label for="importUrl">导入接口地址</label>
           <input class="text-input mono" id="importUrl" type="url" placeholder="https://你的服务器/cookie-export" autocomplete="off" style="font-size:.78rem" />
         </div>
         <div class="field">
           <label for="importText">或粘贴 Cookie JSON</label>
-          <textarea class="text-input mono" id="importText" rows="4" placeholder='{"accounts":[{"name":"muse-1","cookies":[{"name":"…","value":"…"}]}]}' style="font-size:.74rem"></textarea>
+          <textarea class="text-input mono" id="importText" rows="4" placeholder='{"accounts":[{"name":"账号名","cookies":[{"name":"…","value":"…"}]}]}' style="font-size:.74rem"></textarea>
         </div>
         <p class="status-line" id="importStatus"></p>
         <div class="row-btns">
           <button type="button" class="btn" id="importCancel">取消</button>
           <button type="button" class="btn primary" id="importGo">一键导入</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ API / CLI 混合成员 ============ -->
+    <div class="overlay" id="apiOverlay" role="dialog" aria-modal="true">
+      <div class="o-head">
+        <button type="button" class="back-btn" id="apiBack" aria-label="返回">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <span class="t">API / CLI 混合成员</span>
+      </div>
+      <div class="appr-wrap">
+        <div class="api-panel">
+          <p class="note" style="margin:0">配置直连 OpenAI 兼容接口或本地 CLI（如 Claude Code / Codex），与网页端账号混编入同一个群聊。</p>
+          <div class="api-saved" id="apiSavedWrap"></div>
+          <div class="api-presets">
+            <span class="api-presets-label">快速填充：</span>
+            <button type="button" class="pick" data-preset="openai">+ OpenAI</button>
+            <button type="button" class="pick" data-preset="deepseek">+ DeepSeek</button>
+            <button type="button" class="pick" data-preset="ollama">+ Ollama 本地</button>
+            <button type="button" class="pick" data-preset="claude">+ Claude CLI</button>
+            <button type="button" class="pick" data-preset="codex">+ Codex CLI</button>
+          </div>
+          <div class="api-form-box">
+            <div class="api-form-head">
+              <span class="api-form-title">新增直连成员</span>
+              <span class="seg" id="apiTypeSeg">
+                <button type="button" data-atype="api" class="on">OpenAI API</button>
+                <button type="button" data-atype="cli">本地 CLI</button>
+              </span>
+            </div>
+            <div id="apiFormApi">
+              <div class="field">
+                <label for="apiName">群聊显示名称</label>
+                <input class="text-input" id="apiName" type="text" placeholder="如：Claude-Code / DeepSeek" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="apiBaseUrl">Base URL</label>
+                <input class="text-input mono" id="apiBaseUrl" type="url" placeholder="例如 https://api.deepseek.com/v1 或 http://localhost:11434/v1" autocomplete="off" style="font-size:.78rem" />
+              </div>
+              <div class="field">
+                <label for="apiKey">API Key</label>
+                <input class="text-input mono" id="apiKey" type="password" placeholder="API Key（本机 Ollama 可留空）" autocomplete="new-password" style="font-size:.78rem" />
+              </div>
+              <div class="field">
+                <label for="apiModel">模型名称</label>
+                <input class="text-input mono" id="apiModel" type="text" placeholder="例如 gpt-4o / deepseek-chat / qwen2.5:14b" autocomplete="off" style="font-size:.78rem" />
+              </div>
+            </div>
+            <div id="apiFormCli" style="display:none">
+              <div class="field">
+                <label for="cliName">群聊显示名称</label>
+                <input class="text-input" id="cliName" type="text" placeholder="如：Claude-Code / DeepSeek" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cliCmd">CLI 命令</label>
+                <input class="text-input mono" id="cliCmd" type="text" placeholder="例如 claude / codex / gemini" autocomplete="off" style="font-size:.78rem" />
+              </div>
+              <div class="field">
+                <label for="cliArgs">命令参数</label>
+                <input class="text-input mono" id="cliArgs" type="text" placeholder="空格分隔，例如 -p 或 exec {prompt}" autocomplete="off" style="font-size:.78rem" />
+              </div>
+              <div class="field">
+                <label for="cliCwd">工作目录</label>
+                <input class="text-input mono" id="cliCwd" type="text" placeholder="选填，例如 /Users/name/project" autocomplete="off" style="font-size:.78rem" />
+              </div>
+            </div>
+            <p class="status-line" id="apiFormStatus"></p>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px">
+              <button type="button" class="btn" id="apiSaveBtn">+ 保存成员</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:14px">
+            <button type="button" class="btn primary" id="apiDoneBtn" style="padding:9px 26px">完成</button>
+          </div>
         </div>
       </div>
     </div>
@@ -608,7 +737,8 @@
 "use strict";
 
 /* ================= 数据 =================
-   19 个 Muse 账号是真实号池（名称/邮箱来自号池记录）；
+   不预置任何账号：打开时账号列表为空，只有用户真正导入（粘贴 Cookie /
+   一键导入接口）或亲手新增的账号才会出现。
    额度与重置日尚未接通真实回读，used 一律为 null、reset 为「—」，
    界面统一显示未知态（额度未接通 / —），接上真实回读后才会有数字。 */
 var PLATFORMS = [
@@ -620,34 +750,10 @@ var PLATFORMS = [
 ];
 function plat(id){ for(var i=0;i<PLATFORMS.length;i++) if(PLATFORMS[i].id===id) return PLATFORMS[i]; return PLATFORMS[0]; }
 
-var SEED = [
-  ["muse-1","zjzjzm-muse@muse.ai",null,"—",0,"valid"],
-  ["muse-2","nsjsj@grr.la",null,"—",0,"valid","工具"],
-  ["muse-3","rro@spam4.me",null,"—",0,"valid"],
-  ["muse-4","qingwsng@grr.la",null,"—",0,"valid"],
-  ["muse-5","jsjdjkdk@guerrillamail.info",null,"—",0,"valid"],
-  ["muse-6","jingsieuehs@sharklasers.com",null,"—",0,"valid"],
-  ["muse-7","lsudfyf@guerrillamail.info",null,"—",0,"valid"],
-  ["muse-8","long-muse4231@muse.ai",null,"—",0,"valid"],
-  ["muse-9","sheajjsjaj@sharklasers.com",null,"—",0,"valid"],
-  ["muse-10","endengs@spam4.me",null,"—",0,"valid"],
-  ["muse-11","gijghhf@grr.la",null,"—",0,"valid"],
-  ["muse-12","xxddwtnf@grr.la",null,"—",1,"valid"],
-  ["muse-13","ggrfghh@grr.la",null,"—",0,"valid"],
-  ["muse-14","gggffchhc@grr.la",null,"—",0,"valid"],
-  ["muse-15","ljhggbh@grr.la",null,"—",2,"valid"],
-  ["muse-16","ggfvjhtfg@grr.la",null,"—",0,"valid"],
-  ["muse-17","ggfefutdfv@grr.la",null,"—",0,"valid"],
-  ["muse-18","djdjsjshzhba@grr.la",null,"—",0,"valid"],
-  ["muse-19","lingfffvvf@icloud.com",null,"—",0,"valid"]
-];
-var accounts = SEED.map(function(r){
-  return {name:r[0], email:r[1], platform:"muse", plan:"免费版",
-    used:r[2], reset:r[3], login:r[4], cookieState:r[5], tag:r[6]||"",
-    imported:false, cookieCount:0, cookieExpires:0};
-});
-var groups = [];            /* 群聊：{name, members:[账号名]} */
-var currentName = "muse-1"; /* 当前账号 */
+var accounts = [];          /* 只装用户导入 / 新增的账号，初始为空 */
+var apiMembers = [];        /* API / CLI 直连成员：{type:"api"|"cli", name, baseUrl, model, hasKey, cmd, args, cwd}；API Key 本身不落盘，只记 hasKey */
+var groups = [];            /* 群聊：{name, members:[账号名或 API/CLI 成员名]} */
+var currentName = "";       /* 当前账号；没有账号时为空 */
 var collapsed = {};         /* 联系人分组折叠状态 */
 
 /* ================= 本机存储（设置与导入状态，不含 Cookie 内容） ================= */
@@ -658,19 +764,27 @@ var LS_STATE = "diechi.state.v3";
 try{ localStorage.removeItem("diechi.state.v2"); }catch(e){}
 function loadJSON(k, d){ try{ var v = localStorage.getItem(k); return v? JSON.parse(v): d; }catch(e){ return d; } }
 function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-var settings = loadJSON(LS_SET, {font:"standard", sound:false, importUrl:""});
+var settings = loadJSON(LS_SET, {font:"standard", sound:false, importUrl:"", autoApprove:true});
 if(!settings.font) settings.font = "standard";
+/* 自动审批（协议模式）默认开：旧设置里没这个键时也按开处理 */
+if(settings.autoApprove === undefined || settings.autoApprove === null) settings.autoApprove = true;
 var savedState = loadJSON(LS_STATE, null);
 if(savedState){
   if(savedState.currentName) currentName = savedState.currentName;
   /* 只恢复用户自己创建的群聊（带 userCreated 标记）；没有任何群聊时消息页不显示群聊行 */
   if(Array.isArray(savedState.groups)) groups = savedState.groups.filter(function(g){ return g && g.userCreated === true && Array.isArray(g.members); });
   if(Array.isArray(savedState.extra)) savedState.extra.forEach(function(a){ a.used = null; a.reset = "—"; accounts.push(a); });
+  if(Array.isArray(savedState.apiMembers)) savedState.apiMembers.forEach(function(m){
+    if(m && m.name && (m.type === "api" || m.type === "cli")) apiMembers.push(m);
+  });
   if(savedState.imported) accounts.forEach(function(a){
     var s = savedState.imported[a.name];
     if(s){ a.imported = true; a.cookieCount = s.n||0; a.cookieExpires = s.exp||0; if(a.login===2) a.login = 0; }
   });
-  if(Array.isArray(savedState.removed)) accounts = accounts.filter(function(a){ return savedState.removed.indexOf(a.name) < 0; });
+  /* 旧状态里可能还留着指向已不存在账号的 currentName，校正到现有账号或清空 */
+  if(currentName && !accounts.some(function(a){ return a.name === currentName; })){
+    currentName = accounts.length? accounts[0].name: "";
+  }
 }
 function persist(){
   var imported = {};
@@ -679,10 +793,11 @@ function persist(){
     currentName: currentName,
     groups: groups,
     extra: accounts.filter(function(a){ return a.custom; }),
-    imported: imported,
-    removed: SEED.map(function(r){ return r[0]; }).filter(function(n){
-      return !accounts.some(function(a){ return a.name === n; });
-    })
+    apiMembers: apiMembers.map(function(m){
+      return {type:m.type, name:m.name, baseUrl:m.baseUrl || "", model:m.model || "",
+        hasKey:!!m.hasKey, cmd:m.cmd || "", args:m.args || "", cwd:m.cwd || ""};
+    }),
+    imported: imported
   });
 }
 
@@ -825,7 +940,9 @@ function renderConv(){
       + '<button type="button" class="info-btn" data-info="' + esc(a.name) + '" aria-label="账号详情">' + ICON_INFO + '</button>'
       + '</div>';
   });
-  $("convList").innerHTML = html || '<div class="list-empty">没有匹配的对话。</div>';
+  $("convList").innerHTML = html || ((accounts.length || groups.length)
+    ? '<div class="list-empty">没有匹配的对话。</div>'
+    : '<div class="list-empty">还没有账号。点右上角 + 新增账号，或到「我」里一键导入 Cookie，导入的账号才会出现在这里。</div>');
   document.querySelectorAll("#convList [data-acc]").forEach(function(el){
     el.addEventListener("click", function(e){
       if(e.target.closest("[data-info]")) return;
@@ -881,6 +998,21 @@ function memberHTML(a){
     + '<div class="member-reset">' + resetText(a) + ' · Cookie ' + esc(ci.t) + (a.imported? '（' + a.cookieCount + ' 条）': '') + '</div>'
     + '</div>';
 }
+function apiMemberHTML(m){
+  var isApi = m.type === "api";
+  var detail = isApi
+    ? ("OpenAI 兼容接口" + (m.model? " · " + esc(m.model): "") + (m.baseUrl? " · " + esc(m.baseUrl): ""))
+    : ("本地 CLI · " + esc(m.cmd || "") + (m.args? " " + esc(m.args): "") + (m.cwd? " · " + esc(m.cwd): ""));
+  return '<div class="member">'
+    + '<div class="member-top"><span class="m-avatar" style="background:' + (isApi? "var(--blue-soft)": "#f0f0f0") + ';color:' + (isApi? "var(--blue-deep)": "var(--text)") + '">' + esc(m.name.slice(0,1).toUpperCase()) + '</span>'
+    + '<span class="m-name">' + esc(m.name)
+    + ' <span class="cur-tag" style="color:var(--blue-deep);background:var(--blue-soft)">' + (isApi? "API": "CLI") + '</span></span>'
+    + '<span class="m-actions">'
+    + '<button type="button" class="m-act danger" data-api-del="' + esc(m.name) + '" aria-label="删除成员">' + ICON_TRASH + '</button>'
+    + '</span></div>'
+    + '<div class="member-reset">' + detail + '</div>'
+    + '</div>';
+}
 function renderContacts(){
   var q = ($("contactSearch").value || "").trim().toLowerCase();
   /* 群聊条 */
@@ -913,16 +1045,20 @@ function renderContacts(){
       + '</div></div>';
   });
   /* API / CLI 成员 */
-  html += '<div class="group' + (collapsed.api? " closed": "") + '">'
+  var apiShown = q? apiMembers.filter(function(m){ return m.name.toLowerCase().indexOf(q) >= 0; }): apiMembers;
+  html += '<div class="group' + ((collapsed.api && !q)? " closed": "") + '">'
     + '<div class="group-head" style="cursor:pointer" data-toggle="api">'
     + '<span class="chev">' + ICON_CHEV + '</span>'
     + '<span class="group-ico" style="background:#eaf2fe;color:var(--blue-deep)">'
     + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>'
     + '<span class="group-name">API / CLI 成员</span>'
-    + '<span class="group-count">0</span>'
+    + '<span class="group-count">' + apiMembers.length + '</span>'
     + '<button type="button" class="group-manage" id="apiManage">管理</button>'
     + '</div>'
-    + '<div class="group-body"><div class="group-empty">暂无外部成员，点击「管理」添加 API 成员</div></div></div>';
+    + '<div class="group-body">'
+    + (apiShown.length? apiShown.map(apiMemberHTML).join("")
+      : '<div class="group-empty">' + (apiMembers.length? "没有匹配的成员": "暂无外部成员，点击「管理」添加 API 成员") + '</div>')
+    + '</div></div>';
   $("contactGroups").innerHTML = html;
 
   document.querySelectorAll("[data-toggle]").forEach(function(h){
@@ -961,8 +1097,19 @@ function renderContacts(){
       }
     });
   });
+  document.querySelectorAll("[data-api-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      if(b.classList.contains("armed")){
+        deleteApiMember(b.getAttribute("data-api-del"));
+      } else {
+        b.classList.add("armed");
+        setTimeout(function(){ b.classList.remove("armed"); }, 2600);
+        toast("再点一次删除这个成员");
+      }
+    });
+  });
   var am = $("apiManage");
-  if(am) am.addEventListener("click", function(e){ e.stopPropagation(); toast("API / CLI 成员管理即将上线，先用账号导入"); });
+  if(am) am.addEventListener("click", function(e){ e.stopPropagation(); openApiMembers(null); });
 }
 $("contactSearch").addEventListener("input", renderContacts);
 
@@ -1076,7 +1223,7 @@ function renderBoard(){
       + ckCell
       + '<span><button type="button" class="switch-btn' + (cur? " cur": "") + '" data-bswitch="' + esc(a.name) + '">' + (cur? "当前": "切换") + '</button></span>'
       + '</div>';
-  }).join(""): '<div class="group-empty">没有符合筛选的账号。</div>';
+  }).join(""): '<div class="group-empty">' + (total? "没有符合筛选的账号。": "还没有账号，先导入 Cookie 后这里才会显示。") + '</div>';
   document.querySelectorAll("[data-bswitch]").forEach(function(b){
     b.addEventListener("click", function(){
       var name = b.getAttribute("data-bswitch");
@@ -1200,18 +1347,29 @@ $("accFormSave").addEventListener("click", function(){
 
 /* ================= 创建群聊 ================= */
 var groupPicked = {};
-function openGroupForm(){
-  groupPicked = {};
-  $("groupNameInput").value = "";
+function openGroupForm(restore){
+  if(restore){
+    /* 从 API / CLI 配置页返回：保留刚才填的群名和已选成员 */
+    $("groupNameInput").value = savedGroupName;
+    groupPicked = {};
+    Object.keys(savedGroupPicked || {}).forEach(function(k){ groupPicked[k] = true; });
+  } else {
+    groupPicked = {};
+    $("groupNameInput").value = "";
+  }
   $("groupFormStatus").textContent = "";
   $("groupFormStatus").className = "status-line";
   renderGroupPick();
   $("groupBk").classList.add("open");
 }
 function renderGroupPick(){
-  $("groupMemberPick").innerHTML = accounts.map(function(a){
+  var html = accounts.map(function(a){
     return '<button type="button" class="pick' + (groupPicked[a.name]? " on": "") + '" data-gm="' + esc(a.name) + '">' + esc(a.name) + '</button>';
   }).join("");
+  html += apiMembers.map(function(m){
+    return '<button type="button" class="pick' + (groupPicked[m.name]? " on": "") + '" data-gm="' + esc(m.name) + '">' + esc(m.name) + '<span class="gm-tag">' + (m.type === "api"? "API": "CLI") + '</span></button>';
+  }).join("");
+  $("groupMemberPick").innerHTML = html || '<span class="note">还没有可选成员。先导入或新增账号，或点下方按钮配置 API / CLI 成员。</span>';
   document.querySelectorAll("[data-gm]").forEach(function(b){
     b.addEventListener("click", function(){
       var n = b.getAttribute("data-gm");
@@ -1269,7 +1427,12 @@ function applyImportData(data){
   function applyOne(name, cookies){
     total++;
     var a = findAcc(name);
-    if(!a) return;
+    if(!a){
+      /* 导入数据里出现的新账号就此建号：只有真正导入的账号才会出现在列表里 */
+      a = {name:name, email:"", platform:"muse", plan:"免费版", used:null,
+        reset:"—", login:0, cookieState:"valid", tag:"", imported:false, cookieCount:0, cookieExpires:0, custom:true};
+      accounts.push(a);
+    }
     var n = Array.isArray(cookies)? cookies.length: (cookies && Array.isArray(cookies.cookies)? cookies.cookies.length: 1);
     a.imported = true; a.cookieCount = n;
     var exp = cookieExpiryMs(cookies);
@@ -1328,6 +1491,196 @@ function renderImportState(){
   el.className = "mv" + (n? " ok": "");
 }
 
+/* ================= 权限审批 =================
+   待批请求只来自真实的权限请求（协议模式下由账号会话发起）；没有请求时
+   列表为空，页面显示空状态。危险操作（删除 / 退出登录 / 支付 / 改密码）
+   与普通请求一样可逐条批，也可一键全部批准。 */
+var approvalRequests = [];   /* {id, title, desc, from, time, danger} */
+var approvalSeq = 0;
+function renderApprovals(){
+  var n = approvalRequests.length;
+  var st = $("approvalState");
+  st.textContent = n? (n + " 待批"): "无待批";
+  st.className = "mv" + (n? " warn": "");
+  $("approvalModeNote").innerHTML = settings.autoApprove
+    ? "自动审批（协议模式）<b>已开启</b>：新的权限请求会自动通过。下面是尚未自动处理的待批请求。"
+    : "自动审批（协议模式）<b>已关闭</b>：权限请求会攒在这里，等你逐条批准或一键全部批准，危险操作（删除、退出登录、支付、改密码）也包括在内。";
+  var all = $("approveAllBtn");
+  all.disabled = !n;
+  all.textContent = n? ("一键全部批准（" + n + "）"): "一键全部批准";
+  if(!n){
+    $("approvalList").innerHTML = '<div class="appr-empty">暂无待批请求<br />有新的权限请求时会出现在这里。</div>';
+    return;
+  }
+  $("approvalList").innerHTML = approvalRequests.map(function(r){
+    return '<div class="appr-item">'
+      + '<div class="at">' + esc(r.title) + (r.danger? ' <span class="warn-tag">危险操作</span>': '') + '</div>'
+      + (r.desc? '<div class="ad">' + esc(r.desc) + '</div>': '')
+      + '<div class="am">' + esc(r.from || "") + (r.time? ' · ' + esc(r.time): '') + '</div>'
+      + '<div class="abtns">'
+      + '<button type="button" class="btn" data-appr-no="' + r.id + '">拒绝</button>'
+      + '<button type="button" class="btn primary" data-appr-ok="' + r.id + '">批准</button>'
+      + '</div></div>';
+  }).join("");
+  document.querySelectorAll("[data-appr-ok]").forEach(function(b){
+    b.addEventListener("click", function(){ decideApproval(Number(b.getAttribute("data-appr-ok")), true); });
+  });
+  document.querySelectorAll("[data-appr-no]").forEach(function(b){
+    b.addEventListener("click", function(){ decideApproval(Number(b.getAttribute("data-appr-no")), false); });
+  });
+}
+function decideApproval(id, ok){
+  var r = null;
+  approvalRequests = approvalRequests.filter(function(x){ if(x.id === id) r = x; return x.id !== id; });
+  renderApprovals();
+  if(r) toast((ok? "已批准：": "已拒绝：") + r.title);
+}
+$("approveAllBtn").addEventListener("click", function(){
+  var n = approvalRequests.length;
+  if(!n) return;
+  approvalRequests = [];
+  renderApprovals();
+  beep();
+  toast("已全部批准 " + n + " 项请求（含危险操作）");
+});
+function openApprovals(){ renderApprovals(); $("approvalOverlay").classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeApprovals(){ $("approvalOverlay").classList.remove("open"); document.body.style.overflow = ""; }
+$("approvalBack").addEventListener("click", closeApprovals);
+$("meApprovals").addEventListener("click", openApprovals);
+
+/* ================= API / CLI 混合成员 =================
+   直连成员与网页端账号同级：保存在 apiMembers 里，出现在联系人
+   「API / CLI 成员」分组，也能被选进群聊（群成员按名字引用）。
+   API Key 只在填写时用，不写进本机状态（与 Cookie 内容不落盘同口径）。 */
+var apiType = "api";
+var apiReturn = null;              /* "group" = 从创建群聊进来，完成後返回群聊表单 */
+var savedGroupName = "";
+var savedGroupPicked = null;
+function findApiMember(name){ for(var i=0;i<apiMembers.length;i++) if(apiMembers[i].name === name) return apiMembers[i]; return null; }
+function setApiType(t){
+  apiType = t;
+  document.querySelectorAll("#apiTypeSeg [data-atype]").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-atype") === t);
+  });
+  $("apiFormApi").style.display = t === "api"? "": "none";
+  $("apiFormCli").style.display = t === "cli"? "": "none";
+}
+document.querySelectorAll("#apiTypeSeg [data-atype]").forEach(function(b){
+  b.addEventListener("click", function(){ setApiType(b.getAttribute("data-atype")); });
+});
+var API_PRESETS = {
+  openai:  {type:"api", name:"OpenAI",     baseUrl:"https://api.openai.com/v1",   model:"gpt-4o"},
+  deepseek:{type:"api", name:"DeepSeek",   baseUrl:"https://api.deepseek.com/v1", model:"deepseek-chat"},
+  ollama:  {type:"api", name:"Ollama 本地", baseUrl:"http://localhost:11434/v1",   model:"qwen2.5:14b"},
+  claude:  {type:"cli", name:"Claude-Code", cmd:"claude", args:"-p {prompt}"},
+  codex:   {type:"cli", name:"Codex",       cmd:"codex",  args:"exec {prompt}"}
+};
+document.querySelectorAll("[data-preset]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var p = API_PRESETS[b.getAttribute("data-preset")];
+    if(!p) return;
+    var st = $("apiFormStatus");
+    setApiType(p.type);
+    if(p.type === "api"){
+      $("apiName").value = p.name;
+      $("apiBaseUrl").value = p.baseUrl;
+      $("apiKey").value = "";
+      $("apiModel").value = p.model;
+    } else {
+      $("cliName").value = p.name;
+      $("cliCmd").value = p.cmd;
+      $("cliArgs").value = p.args;
+      $("cliCwd").value = "";
+    }
+    st.textContent = "已填充「" + p.name + "」预设，检查后点「+ 保存成员」。";
+    st.className = "status-line";
+  });
+});
+function renderApiSaved(){
+  var wrap = $("apiSavedWrap");
+  if(!wrap) return;
+  if(!apiMembers.length){
+    wrap.innerHTML = '<p class="note" style="text-align:center;margin:2px 0">暂未配置 API 或本地 CLI 成员，可点击下方预设或手动添加。</p>';
+    return;
+  }
+  wrap.innerHTML = apiMembers.map(function(m){
+    var isApi = m.type === "api";
+    var detail = isApi
+      ? ("OpenAI 兼容接口 · " + esc(m.baseUrl || "—") + " · 模型 " + esc(m.model || "—") + (m.hasKey? " · 已填 API Key": " · 未填 API Key"))
+      : ("本地 CLI · " + esc(m.cmd || "") + (m.args? " " + esc(m.args): "") + (m.cwd? " · 工作目录 " + esc(m.cwd): ""));
+    return '<div class="appr-item">'
+      + '<div class="at">' + esc(m.name) + ' <span class="cur-tag" style="color:var(--blue-deep);background:var(--blue-soft)">' + (isApi? "API": "CLI") + '</span></div>'
+      + '<div class="ad">' + detail + '</div>'
+      + '<div class="abtns"><button type="button" class="btn" data-apidel-ov="' + esc(m.name) + '">删除</button></div>'
+      + '</div>';
+  }).join("");
+  document.querySelectorAll("[data-apidel-ov]").forEach(function(b){
+    b.addEventListener("click", function(){ deleteApiMember(b.getAttribute("data-apidel-ov")); });
+  });
+}
+function deleteApiMember(name){
+  if(!findApiMember(name)) return;
+  apiMembers = apiMembers.filter(function(m){ return m.name !== name; });
+  groups.forEach(function(g){ g.members = g.members.filter(function(x){ return x !== name; }); });
+  if(groupPicked[name]) delete groupPicked[name];
+  persist(); renderAll();
+  toast("已删除成员 " + name);
+}
+$("apiSaveBtn").addEventListener("click", function(){
+  var st = $("apiFormStatus");
+  function fail(msg){ st.textContent = msg; st.className = "status-line err"; }
+  var m;
+  if(apiType === "api"){
+    var an = $("apiName").value.trim();
+    var base = $("apiBaseUrl").value.trim();
+    var model = $("apiModel").value.trim();
+    if(!an) return fail("先填群聊显示名称。");
+    if(!base) return fail("先填 Base URL。");
+    if(!model) return fail("先填模型名称。");
+    m = {type:"api", name:an, baseUrl:base, model:model, hasKey:!!$("apiKey").value.trim(), cmd:"", args:"", cwd:""};
+  } else {
+    var cn = $("cliName").value.trim();
+    var cmd = $("cliCmd").value.trim();
+    if(!cn) return fail("先填群聊显示名称。");
+    if(!cmd) return fail("先填 CLI 命令。");
+    m = {type:"cli", name:cn, baseUrl:"", model:"", hasKey:false, cmd:cmd, args:$("cliArgs").value.trim(), cwd:$("cliCwd").value.trim()};
+  }
+  if(findApiMember(m.name) || findAcc(m.name)) return fail("已有同名成员或账号，换个名字。");
+  apiMembers.push(m);
+  persist(); renderAll();
+  $("apiName").value = ""; $("apiBaseUrl").value = ""; $("apiKey").value = ""; $("apiModel").value = "";
+  $("cliName").value = ""; $("cliCmd").value = ""; $("cliArgs").value = ""; $("cliCwd").value = "";
+  st.textContent = "✓ 已保存成员「" + m.name + "」，已出现在联系人「API / CLI 成员」分组里，可继续添加，或点「完成」返回。";
+  st.className = "status-line ok";
+  beep();
+  toast("已保存成员 " + m.name);
+});
+function openApiMembers(from){
+  apiReturn = from || null;
+  var st = $("apiFormStatus");
+  st.textContent = ""; st.className = "status-line";
+  renderApiSaved();
+  $("apiOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeApiMembers(){
+  $("apiOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+  if(apiReturn === "group"){
+    apiReturn = null;
+    openGroupForm(true);
+  }
+}
+$("apiDoneBtn").addEventListener("click", closeApiMembers);
+$("apiBack").addEventListener("click", closeApiMembers);
+$("groupApiBtn").addEventListener("click", function(){
+  savedGroupName = $("groupNameInput").value;
+  savedGroupPicked = {};
+  Object.keys(groupPicked).forEach(function(k){ savedGroupPicked[k] = true; });
+  closeGroupForm();
+  openApiMembers("group");
+});
+
 /* ================= 设置 ================= */
 function applySettings(){
   document.documentElement.setAttribute("data-font", settings.font || "standard");
@@ -1335,6 +1688,7 @@ function applySettings(){
     b.classList.toggle("on", b.getAttribute("data-font") === settings.font);
   });
   $("soundToggle").checked = !!settings.sound;
+  $("autoApproveToggle").checked = !!settings.autoApprove;
 }
 document.querySelectorAll("#fontSeg button").forEach(function(b){
   b.addEventListener("click", function(){
@@ -1346,6 +1700,12 @@ $("soundToggle").addEventListener("change", function(){
   settings.sound = this.checked;
   saveJSON(LS_SET, settings);
   if(this.checked) beep();
+});
+$("autoApproveToggle").addEventListener("change", function(){
+  settings.autoApprove = this.checked;
+  saveJSON(LS_SET, settings);
+  renderApprovals();
+  toast(this.checked? "自动审批已开启，权限请求将自动通过": "自动审批已关闭，请求到「权限审批」里批");
 });
 $("soundTest").addEventListener("click", function(){
   var prev = settings.sound; settings.sound = true; beep(); settings.sound = prev;
@@ -1433,6 +1793,8 @@ function renderAll(){
   renderConv();
   renderContacts();
   renderBoard();
+  renderApprovals();
+  renderApiSaved();
   renderImportState();
   var ok = accounts.filter(isUsable).length;
   $("profileSub").textContent = accounts.length + " 个账号 · 当前 " + (currentName || "—") + " · " + ok + " 个可用";
@@ -1441,6 +1803,8 @@ renderAll();
 applySettings();
 })();
 </script>
+</body>
+</html>
 
 <script>
 /* Tauri 桥：原生 App 内，“打开网页会话”改为经 Rust 为该账号开一个独立 muse.ai 窗口（每号独立容器），而不是跳系统浏览器。纯浏览器里这段不生效。 */
@@ -1468,3 +1832,5 @@ applySettings();
 </script>
 </body>
 </html>
+
+<!-- diechi build v15 2026-12-06 -->
