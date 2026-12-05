@@ -47,6 +47,18 @@ jobs:
         run: cargo tauri ios build --no-sign
         working-directory: src-tauri
 
+      - name: Set display name to 叠池
+        continue-on-error: true
+        run: |
+          IPA=$(find src-tauri/gen/apple/build -name "*.ipa" | head -n 1)
+          [ -n "$IPA" ] || exit 0
+          IPA_ABS=$(cd "$(dirname "$IPA")" && pwd)/$(basename "$IPA")
+          rm -rf /tmp/ipa-patch && mkdir -p /tmp/ipa-patch
+          unzip -q "$IPA_ABS" -d /tmp/ipa-patch
+          APP=$(echo /tmp/ipa-patch/Payload/*.app)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 叠池" "$APP/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 叠池" "$APP/Info.plist"
+          cd /tmp/ipa-patch && zip -qr "$IPA_ABS" Payload
+
       - name: Package unsigned .ipa
         run: |
           set -e
