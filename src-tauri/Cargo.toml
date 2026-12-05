@@ -1,18 +1,1 @@
-[package]
-name = "diechi"
-version = "0.1.0"
-description = "叠池：Muse 多账号池管理（19 个 Muse 账号，照叠号三栏设计）"
-authors = ["shingdhengm"]
-license = "MIT"
-edition = "2021"
-
-[lib]
-name = "diechi_lib"
-path = "src/lib.rs"
-
-[build-dependencies]
-tauri-build = { version = "2", features = [] }
-
-[dependencies]
-tauri = { version = "2", features = [] }
-url = "2"
+W3BhY2thZ2VdCm5hbWUgPSAiZGllY2hpIgp2ZXJzaW9uID0gIjAuMS4wIgpkZXNjcmlwdGlvbiA9ICLlj6DmsaDvvJpNdXNlIOWkmui0puWPt+axoOeuoeeQhu+8iDE5IOS4qiBNdXNlIOi0puWPt++8jOeFp+WPoOWPt+S4ieagj+iuvuiuoe+8iSIKYXV0aG9ycyA9IFsic2hpbmdkaGVuZ20iXQpsaWNlbnNlID0gIk1JVCIKZWRpdGlvbiA9ICIyMDIxIgoKW2xpYl0KbmFtZSA9ICJkaWVjaGlfbGliIgpwYXRoID0gInNyYy9saWIucnMiCmNyYXRlLXR5cGUgPSBbInN0YXRpY2xpYiIsICJjZHlsaWIiLCAicmxpYiJdCgpbYnVpbGQtZGVwZW5kZW5jaWVzXQp0YXVyaS1idWlsZCA9IHsgdmVyc2lvbiA9ICIyIiwgZmVhdHVyZXMgPSBbXSB9CgpbZGVwZW5kZW5jaWVzXQp0YXVyaSA9IHsgdmVyc2lvbiA9ICIyIiwgZmVhdHVyZXMgPSBbXSB9CnVybCA9ICIyIgo=
