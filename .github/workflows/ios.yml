@@ -33,7 +33,7 @@ jobs:
         working-directory: .
 
       - name: Generate icons from icon.png
-        run: cargo tauri icon
+        run: cargo tauri icon icons/icon.png
         working-directory: src-tauri
 
       - name: Init iOS Xcode project
