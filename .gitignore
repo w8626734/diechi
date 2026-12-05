@@ -1,0 +1,30 @@
+# Rust / Tauri
+/target/
+src-tauri/target/
+src-tauri/gen/
+**/*.rs.bk
+
+# Node (if a frontend build step is added later)
+node_modules/
+
+# macOS / Xcode (generated on CI)
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.xcarchive
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Secrets — never commit keys, sub-keys, cookies or tokens.
+*.pem
+*.key
+*.p12
+*.mobileprovision
+credentials*.json
+keys.json
